@@ -83,6 +83,14 @@
     }
   }
 
+  function renderAntennaCones(cone, width, bidirectional) {
+    cone.selectAll('*').remove();
+    renderDirectionCone(cone.append('g'), width);
+    if (bidirectional && width < 360) {
+      renderDirectionCone(cone.append('g').attr('transform', `rotate(180,${MID},${MID})`), width);
+    }
+  }
+
   function labelIsFree(box, occupied) {
     const padding = 3;
     const overlaps = occupied.some(other => !(
@@ -133,13 +141,16 @@
 
   function updateRay(id, degrees, moving) {
     if (!Number.isFinite(degrees)) return;
-    const normalized = ((degrees % 360) + 360) % 360;
-    const rounded = Math.round(normalized) % 360;
-    const readout = document.getElementById(`${id}-bearing`);
-    if (readout) readout.textContent = `${String(rounded).padStart(3, '0')}° · ${compassPoint(normalized)}`;
     const state = mapStates.get(id);
-    const cone = state.cone;
     if (state.stale) return;
+    state.rotorDegrees = degrees;
+    const normalized = (((degrees + state.offset) % 360) + 360) % 360;
+    const readout = document.getElementById(`${id}-bearing`);
+    const format = bearing => `${String(Math.round(bearing) % 360).padStart(3, '0')}° · ${compassPoint(bearing)}`;
+    if (readout) readout.textContent = state.bidirectional
+      ? `${format(normalized)} / ${format((normalized + 180) % 360)}`
+      : format(normalized);
+    const cone = state.cone;
     if (state.directionTarget === null) {
       state.directionTarget = normalized;
       state.directionDegrees = normalized;
@@ -165,6 +176,7 @@
   function updateSelection(config) {
     selectionConfig = config;
     const selected = new Set();
+    const orientations = new Map();
     const beamWidths = new Map();
     const band = selectedStation ? config?.[selectedStation]?.band : undefined;
     if (band != null && Number.isFinite(Number(band)) && Number(band) !== 0) {
@@ -173,7 +185,10 @@
       for (let output = 1; output <= outputs; output++) {
         const antenna = stack[String(output)];
         const rotorId = `tw${Number(antenna?.tw)}`;
-        if (antenna?.estado === true) selected.add(rotorId);
+        if (antenna?.estado === true) {
+          selected.add(rotorId);
+          orientations.set(rotorId, antenna);
+        }
         const width = antenna?.haz;
         if (typeof width === 'number' && Number.isFinite(width) && width > 0 && width <= 360) {
           beamWidths.set(rotorId, width);
@@ -185,9 +200,17 @@
       const state = mapStates.get(rotor.id);
       const inUse = selected.has(rotor.id);
       const width = beamWidths.get(rotor.id) ?? DEFAULT_BEAM_WIDTH_DEG;
-      if (state.beamWidth !== width) {
-        renderDirectionCone(state.cone, width);
+      const antenna = orientations.get(rotor.id);
+      const bidirectional = antenna?.bidireccional === true;
+      const offset = Number.isFinite(antenna?.desfase_grados) ? antenna.desfase_grados % 360 : 0;
+      if (state.beamWidth !== width || state.bidirectional !== bidirectional) {
+        renderAntennaCones(state.cone, width, bidirectional);
         state.beamWidth = width;
+      }
+      if (state.offset !== offset || state.bidirectional !== bidirectional) {
+        state.offset = offset;
+        state.bidirectional = bidirectional;
+        updateRay(rotor.id, state.rotorDegrees, true);
       }
       if (state.selected === inUse) continue;
       state.selected = inUse;
@@ -340,7 +363,7 @@
     let currentTransform = d3.zoomIdentity;
     const labelLayer = svg.insert('g', '.pointer-bearing').attr('class', 'map-labels');
     const directionGradient = svg.select(`#${ids.direction}`);
-    const state = { labelLayer, currentTransform, cone, directionGradient, beamColor, beamWidth: DEFAULT_BEAM_WIDTH_DEG, selected: false, directionTarget: null, directionDegrees: null };
+    const state = { labelLayer, currentTransform, cone, directionGradient, beamColor, beamWidth: DEFAULT_BEAM_WIDTH_DEG, selected: false, directionTarget: null, directionDegrees: null, offset: 0, bidirectional: false, rotorDegrees: null };
     mapStates.set(rotor.id, state);
     window.ROTOR_FRESHNESS?.watch(rotor.id, fresh => {
       state.stale = !fresh;

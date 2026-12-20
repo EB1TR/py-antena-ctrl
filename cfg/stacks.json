@@ -119,6 +119,8 @@
             "nombre": "ROT",
             "rele": "SmartDEN_MQTT16R/E8EADA0059F7/Set/RS14",
             "tw": 3,
+            "bidireccional": true,
+            "desfase_grados": 90,
             "haz": null
         },
         "3": {

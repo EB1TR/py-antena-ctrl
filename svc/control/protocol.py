@@ -26,7 +26,12 @@ class ControlPublisher:
         outputs = {}
         for band, stack in snapshot['stacks'].items():
             count = int(stack['salidas'])
-            catalog['stacks'][band] = {'salidas': count, **{str(i): {k: stack[str(i)].get(k) for k in ('nombre', 'tw', 'haz')} for i in range(1, count + 1)}}
+            catalog['stacks'][band] = {'salidas': count, **{
+                str(i): {key: stack[str(i)][key]
+                         for key in ('nombre', 'tw', 'haz', 'bidireccional', 'desfase_grados')
+                         if key in stack[str(i)]}
+                for i in range(1, count + 1)
+            }}
             outputs[band] = [None if stack[str(i)].get('confirmed') is False else stack[str(i)]['estado'] for i in range(1, count + 1)]
         catalog['id'] = hashlib.sha256(encode(catalog).encode()).hexdigest()[:12]
         health = snapshot['relay_sync']
