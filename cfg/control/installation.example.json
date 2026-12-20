@@ -114,7 +114,7 @@
         "tw": 3,
         "bidireccional": true,
         "desfase_grados": 90,
-        "haz": null
+        "haz": 80
       },
       "3": {
         "nombre": "40-3",
