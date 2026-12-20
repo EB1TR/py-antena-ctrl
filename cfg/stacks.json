@@ -109,7 +109,7 @@
         "rele": "SmartDEN_MQTT16R/E8EADA0059F7/Set/RS16",
         "1": {
             "estado": true,
-            "nombre": "USA",
+            "nombre": "DIP",
             "rele": "SmartDEN_MQTT16R/E8EADA0059F7/Set/RS13",
             "tw": 0,
             "haz": null
@@ -163,14 +163,14 @@
         "rele": "SmartDEN_MQTT16R/E8EADA0059F7/Set/RS4",
         "1": {
             "estado": true,
-            "nombre": "2el",
+            "nombre": "MB7",
             "rele": "SmartDEN_MQTT16R/E8EADA0059F7/Set/RS1",
             "tw": 1,
             "haz": 45
         },
         "2": {
             "estado": true,
-            "nombre": "3el",
+            "nombre": "TRI16",
             "rele": "SmartDEN_MQTT16R/E8EADA0059F7/Set/RS2",
             "tw": 3,
             "haz": 35
@@ -215,14 +215,14 @@
         "rele": "SmartDEN_MQTT16R/E8EADA0059F7/Set/RS8",
         "1": {
             "estado": true,
-            "nombre": "2el",
+            "nombre": "MB7",
             "rele": "SmartDEN_MQTT16R/E8EADA0059F7/Set/RS5",
             "tw": 1,
             "haz": 45
         },
         "2": {
             "estado": true,
-            "nombre": "4el",
+            "nombre": "TRI16",
             "rele": "SmartDEN_MQTT16R/E8EADA0059F7/Set/RS6",
             "tw": 3,
             "haz": 27
@@ -267,14 +267,14 @@
         "rele": "SmartDEN_MQTT16R/E8EADA0059F7/Set/RS12",
         "1": {
             "estado": true,
-            "nombre": "3el",
+            "nombre": "MB7",
             "rele": "SmartDEN_MQTT16R/E8EADA0059F7/Set/RS9",
             "tw": 1,
             "haz": 35
         },
         "2": {
             "estado": true,
-            "nombre": "7el",
+            "nombre": "TRI16",
             "rele": "SmartDEN_MQTT16R/E8EADA0059F7/Set/RS10",
             "tw": 3,
             "haz": 22
