@@ -229,6 +229,7 @@ export class RotorAction extends SingletonAction<RotorSettings> {
 
 		const svg = `
 			<svg
+				data-fixed-layout="true"
 				xmlns="http://www.w3.org/2000/svg"
 				width="144"
 				height="144"

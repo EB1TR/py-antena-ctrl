@@ -1,12 +1,12 @@
 import { action } from "@elgato/streamdeck";
 import { setKeyImage } from "../key-display";
 import { DidReceiveSettingsEvent, KeyDownEvent, SingletonAction, WillAppearEvent, WillDisappearEvent } from "@elgato/streamdeck";
-import { getPyToFrontState, onPyToFrontState, sendCommand } from "../mqtt";
-import type { AntennaState, PyToFrontState } from "../mqtt";
+import { getPyToFrontState, onPyToFrontState, onRotorState, sendCommand } from "../mqtt";
+import type { AntennaState, PyToFrontState, RotorNumber, RotorState } from "../mqtt";
 import { getStation } from "../station";
 import type { Station, StationSettings } from "../station";
 
-type AntennaSettings = StationSettings & { antenna?: number | string };
+type AntennaSettings = StationSettings & { antenna?: number | string; showDirection?: "show" | "hide" };
 
 @action({ UUID: "com.eb1tr.tukudeck.antenna1" })
 export class AntennaAction extends SingletonAction<AntennaSettings> {
@@ -38,14 +38,45 @@ export class AntennaAction extends SingletonAction<AntennaSettings> {
 		this.subscriptions.get(action.id)?.();
 		const number = this.getAntenna(settings);
 		const station = getStation(settings);
-		const render = (state?: PyToFrontState): void => {
+		let rotor: RotorNumber | undefined;
+		let rotorState: RotorState | undefined;
+		let offRotor: (() => void) | undefined;
+		const paint = (state?: PyToFrontState): void => {
 			const antenna = this.getAntennaState(number, station, state);
 			void setKeyImage(action, antenna
-				? this.makeAntennaImage(number, antenna.nombre ?? `ANT${number}`, antenna.estado === true, station, antenna.tw)
+				? this.makeAntennaImage(number, antenna.nombre ?? `ANT${number}`, antenna.estado === true, station, antenna.tw,
+					rotor === undefined ? undefined : this.formatBearings(antenna, rotorState), antenna.bidireccional === true)
 				: this.makeUnavailableImage(), !state?.[station]);
 		};
-		this.subscriptions.set(action.id, onPyToFrontState(render));
-		render(getPyToFrontState());
+		const offStation = onPyToFrontState(state => {
+			const antenna = this.getAntennaState(number, station, state);
+			const tw = antenna?.tw;
+			const nextRotor = settings.showDirection !== "hide" && (tw === 1 || tw === 2 || tw === 3) ? tw : undefined;
+			if (nextRotor !== rotor) {
+				offRotor?.();
+				rotor = nextRotor;
+				rotorState = undefined;
+				offRotor = rotor === undefined ? undefined : onRotorState(rotor, position => {
+					rotorState = position;
+					paint(getPyToFrontState());
+				});
+			}
+			paint(state);
+		});
+		this.subscriptions.set(action.id, () => {
+			offStation();
+			offRotor?.();
+		});
+		paint(getPyToFrontState());
+	}
+
+	private formatBearings(antenna: AntennaState, position?: RotorState): string {
+		const degrees = position?.deg;
+		if (position?.positionStale || degrees === undefined || !Number.isFinite(degrees)) return "—";
+		const offset = antenna.desfase_grados ?? 0;
+		const adjusted = degrees + (Number.isFinite(offset) ? offset % 360 : 0);
+		const bearing = ((Math.round(adjusted) % 360) + 360) % 360;
+		return antenna.bidireccional === true ? `${bearing}°/${(bearing + 180) % 360}°` : `${bearing}°`;
 	}
 
 	private getAntennaState(number: number, station: Station, state?: PyToFrontState): AntennaState | undefined {
@@ -92,7 +123,9 @@ export class AntennaAction extends SingletonAction<AntennaSettings> {
 		name: string,
 		active: boolean,
 		station: Station,
-		tw?: number
+		tw?: number,
+		bearings?: string,
+		keepName = false
 	): string {
 
 		const color = active
@@ -136,9 +169,9 @@ export class AntennaAction extends SingletonAction<AntennaSettings> {
 					fill="#808080"
 				>ANT${antennaNumber}</text>
 
-				<text data-part="value"
+				<text ${keepName ? "" : 'data-part="value"'}
 					x="72"
-					y="82"
+					y="${bearings === undefined ? 82 : 60}"
 					text-anchor="middle"
 					font-family="Arial, sans-serif"
 					font-size="30"
@@ -146,15 +179,15 @@ export class AntennaAction extends SingletonAction<AntennaSettings> {
 					fill="${color}"
 				>${this.escapeXml(name)}</text>
 
-				<text data-part="value"
+				<text ${bearings === undefined ? 'data-part="value"' : ""}
 					x="72"
-					y="112"
+					y="${bearings === undefined ? 112 : 94}"
 					text-anchor="middle"
 					font-family="Arial, sans-serif"
-					font-size="16"
+					font-size="${bearings === undefined ? 16 : bearings.length >= 9 ? 21 : 23}"
 					font-weight="bold"
-					fill="#006CFF"
-				>${rotor}</text>
+					fill="${bearings === undefined ? "#006CFF" : color}"
+				>${bearings ?? rotor}</text>
 
 				<text data-part="station"
 					x="72"

@@ -1,8 +1,36 @@
 {
 	"Name": "TukuDeck",
-	"Version": "1.9.0.0",
+	"Version": "1.10.0.0",
 	"Author": "EB1TR",
 	"Actions": [
+		{
+			"Name": "Rotor - Carpeta de presets",
+			"UUID": "com.eb1tr.tukudeck.presetfolder",
+			"Icon": "imgs/actions/counter/icon",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/counter/key"
+				}
+			],
+			"PropertyInspectorPath": "ui/preset-folder.html"
+		},
+		{
+			"Name": "Rotor - Volver de presets",
+			"UUID": "com.eb1tr.tukudeck.presetback",
+			"Icon": "imgs/actions/counter/icon",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/counter/key",
+					"Title": "Volver"
+				}
+			]
+		},
 		{
 			"Name": "Stack - Antena",
 			"UUID": "com.eb1tr.tukudeck.antenna1",
@@ -350,6 +378,71 @@
 		}
 	],
 	"Category": "TukuDeck",
+	"Profiles": [
+		{
+			"Name": "profiles/presets-0",
+			"DeviceType": 0,
+			"Readonly": false,
+			"AutoInstall": false,
+			"DontAutoSwitchWhenInstalled": true
+		},
+		{
+			"Name": "profiles/presets-1",
+			"DeviceType": 1,
+			"Readonly": false,
+			"AutoInstall": false,
+			"DontAutoSwitchWhenInstalled": true
+		},
+		{
+			"Name": "profiles/presets-2",
+			"DeviceType": 2,
+			"Readonly": false,
+			"AutoInstall": false,
+			"DontAutoSwitchWhenInstalled": true
+		},
+		{
+			"Name": "profiles/presets-3",
+			"DeviceType": 3,
+			"Readonly": false,
+			"AutoInstall": false,
+			"DontAutoSwitchWhenInstalled": true
+		},
+		{
+			"Name": "profiles/presets-7",
+			"DeviceType": 7,
+			"Readonly": false,
+			"AutoInstall": false,
+			"DontAutoSwitchWhenInstalled": true
+		},
+		{
+			"Name": "profiles/presets-9",
+			"DeviceType": 9,
+			"Readonly": false,
+			"AutoInstall": false,
+			"DontAutoSwitchWhenInstalled": true
+		},
+		{
+			"Name": "profiles/presets-10",
+			"DeviceType": 10,
+			"Readonly": false,
+			"AutoInstall": false,
+			"DontAutoSwitchWhenInstalled": true
+		},
+		{
+			"Name": "profiles/presets-11",
+			"DeviceType": 11,
+			"Readonly": false,
+			"AutoInstall": false,
+			"DontAutoSwitchWhenInstalled": true
+		},
+		{
+			"Name": "profiles/presets-13",
+			"DeviceType": 13,
+			"Readonly": false,
+			"AutoInstall": false,
+			"DontAutoSwitchWhenInstalled": true
+		}
+	],
 	"CategoryIcon": "imgs/plugin/category-icon",
 	"CodePath": "bin/plugin.js",
 	"Description": "Compatibilidad StreamDeck para el TukuTuku",

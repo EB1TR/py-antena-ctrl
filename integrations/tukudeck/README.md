@@ -87,6 +87,13 @@ node --test tests/transmit.test.mjs tests/weather.test.mjs
 
 ## Desarrollo
 
+La compilación usa también el ejecutable `zip` para generar los perfiles de
+presets incluidos en el plugin.
+
+La acción **Rotor - Carpeta de presets** abre la página editable del rotor elegido
+en el inspector. Cada página trae **Volver** y cuatro presets iniciales
+(0°, 90°, 180° y 270°). El icono usa el color configurado para ese rotor.
+
 Requiere Node.js 24 o posterior.
 
 ```bash

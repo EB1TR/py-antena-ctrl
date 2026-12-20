@@ -14,6 +14,7 @@ import { RotorAction } from "./actions/rotor-action";
 import { RotorMoveAction } from "./actions/rotor-move-action";
 
 import { RotorPreset } from "./actions/rotor-preset";
+import { PresetBack, PresetFolder } from "./actions/preset-folder";
 
 import { Connection } from "./actions/connection";
 
@@ -49,6 +50,8 @@ streamDeck.actions.registerAction(new RotorAction(1));
 streamDeck.actions.registerAction(new RotorMoveAction());
 
 streamDeck.actions.registerAction(new RotorPreset());
+streamDeck.actions.registerAction(new PresetFolder());
+streamDeck.actions.registerAction(new PresetBack());
 
 streamDeck.actions.registerAction(new CurrentBand());
 streamDeck.actions.registerAction(new Telemetry());

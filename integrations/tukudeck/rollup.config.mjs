@@ -5,6 +5,7 @@ import terser from "@rollup/plugin-terser";
 import typescript from "@rollup/plugin-typescript";
 import path from "node:path";
 import url from "node:url";
+import { buildPresetProfiles } from "./preset-profiles.mjs";
 
 const isWatching = !!process.env.ROLLUP_WATCH;
 const sdPlugin = "com.eb1tr.tukudeck.sdPlugin";
@@ -28,6 +29,7 @@ const config = {
 			name: "watch-externals",
 			buildStart: function () {
 				this.addWatchFile(`${sdPlugin}/manifest.json`);
+				buildPresetProfiles(sdPlugin);
 			},
 		},
 		typescript({

@@ -35,6 +35,8 @@ export type RotorState = {
 export type RotorNumber = 1 | 2 | 3;
 
 export type AntennaState = {
+	bidireccional?: boolean;
+	desfase_grados?: number;
 	estado?: boolean;
 	nombre?: string;
 	rele?: string;

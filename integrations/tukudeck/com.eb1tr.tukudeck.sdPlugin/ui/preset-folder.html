@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Carpeta de presets</title>
+<script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+<link rel="stylesheet" href="inspector.css">
+</head>
+<body>
+<sdpi-item label="Rotor">
+	<sdpi-radio setting="rotor" default="1" columns="3">
+		<option value="1">TW1</option><option value="2">TW2</option><option value="3">TW3</option>
+	</sdpi-radio>
+</sdpi-item>
+<sdpi-item label="Volver tras (s)">
+	<sdpi-textfield setting="returnSeconds" default="0" maxlength="3"
+		pattern="/^(?:[0-9]|[1-9][0-9]|[12][0-9]{2}|300)$/"></sdpi-textfield>
+</sdpi-item>
+<p>Al pulsar cualquier preset de esta carpeta, vuelve después de ese tiempo. 0 desactiva el retorno automático.</p>
+</body>
+</html>

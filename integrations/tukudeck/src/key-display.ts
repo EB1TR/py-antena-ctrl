@@ -19,9 +19,26 @@ export function applyDisplaySettings(image: string, settings: Record<string, unk
 	const prefix = "data:image/svg+xml;charset=utf8,";
 	if (!image.startsWith(prefix)) return image;
 	let svg = decodeURIComponent(image.slice(prefix.length));
+	const original = svg;
 	for (const [part, key] of [["title", "showTitle"], ["value", "showValue"], ["station", "showStation"]]) {
 		if (settings[key] !== "hide" && settings[key] !== false) continue;
 		svg = svg.replace(new RegExp(`<(text|tspan|g)\\b[^>]*data-part="${part}"[^>]*>[\\s\\S]*?<\\/\\1>`, "g"), "");
+	}
+	if (svg !== original && !original.includes('data-fixed-layout="true"')) {
+		const textPattern = /<text\b([^>]*)>([\s\S]*?)<\/text>/g;
+		const lines = [...svg.matchAll(textPattern)].flatMap(([, attributes, content]) => {
+			const y = attributes.match(/\sy="(-?\d+(?:\.\d+)?)"/);
+			const size = attributes.match(/\sfont-size="(\d+(?:\.\d+)?)"/);
+			if (!y || !size || !content.replace(/<[^>]*>/g, "").trim()) return [];
+			return [{ y: Number(y[1]), size: Number(size[1]) }];
+		});
+		if (lines.length) {
+			const top = Math.min(...lines.map(({ y, size }) => y - size * 0.7));
+			const bottom = Math.max(...lines.map(({ y }) => y));
+			const shift = Math.round(72 - (top + bottom) / 2);
+			svg = svg.replace(/<text\b[^>]*>/g, tag =>
+				tag.replace(/\sy="(-?\d+(?:\.\d+)?)"/, (_, y) => ` y="${Number(y) + shift}"`));
+		}
 	}
 	return prefix + encodeURIComponent(svg);
 }

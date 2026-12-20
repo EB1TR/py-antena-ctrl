@@ -12,6 +12,7 @@ import {
 	sendCommand
 } from "../mqtt";
 import { getRotorColor, onRotorColorChange } from "../rotor-colors";
+import { cancelPresetReturn, schedulePresetReturn } from "../preset-navigation";
 
 type RotorPresetSettings = {
 	rotor?: string;
@@ -21,6 +22,7 @@ type RotorPresetSettings = {
 @action({ UUID: "com.eb1tr.tukudeck.rotorpreset" })
 export class RotorPreset extends SingletonAction<RotorPresetSettings> {
 	private readonly cleanups = new Map<string, () => void>();
+	private readonly countdowns = new Map<string, (remaining: number | undefined, fraction: number) => void>();
 
 	override async onWillAppear(
 		ev: WillAppearEvent<RotorPresetSettings>
@@ -37,6 +39,8 @@ export class RotorPreset extends SingletonAction<RotorPresetSettings> {
 	}
 
 	override onWillDisappear(ev: WillDisappearEvent<RotorPresetSettings>): void {
+		this.countdowns.delete(ev.action.id);
+		cancelPresetReturn(ev.action.device.id, ev.action.id);
 		this.cleanups.get(ev.action.id)?.();
 		this.cleanups.delete(ev.action.id);
 	}
@@ -55,6 +59,8 @@ export class RotorPreset extends SingletonAction<RotorPresetSettings> {
 			`tw${rotor}/set/deg`,
 			degrees
 		);
+		schedulePresetReturn(ev.action.device.id, ev.action.id, (remaining, fraction) =>
+			this.countdowns.get(ev.action.id)?.(remaining, fraction));
 	}
 
 	private getRotor(
@@ -108,10 +114,18 @@ export class RotorPreset extends SingletonAction<RotorPresetSettings> {
 
 		const degrees =
 			this.getDegrees(settings);
+		let countdown: { seconds: number; fraction: number } | undefined;
 		const render = (): void => {
 			const color = getRotorColor(rotor);
 
-			const svg = `
+			const svg = countdown ? `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144">
+				<rect x="2" y="2" width="140" height="140" rx="12" fill="#07111D"/>
+				<circle cx="72" cy="72" r="52" fill="none" stroke="#304050" stroke-width="8"/>
+				<circle cx="72" cy="72" r="52" fill="none" stroke="${color}" stroke-width="8"
+					stroke-dasharray="${countdown.fraction * 104 * Math.PI} ${104 * Math.PI}"
+					transform="rotate(-90 72 72)"/>
+				<text x="72" y="85" text-anchor="middle" font-family="Arial" font-size="38" font-weight="bold" fill="#e2edf5">${countdown.seconds}</text>
+			</svg>` : `
 			<svg
 				xmlns="http://www.w3.org/2000/svg"
 				width="144"
@@ -159,6 +173,10 @@ export class RotorPreset extends SingletonAction<RotorPresetSettings> {
 			if (changedRotor === rotor) render();
 		});
 		this.cleanups.set(actionInstance.id, offColor);
+		this.countdowns.set(actionInstance.id, (seconds, fraction) => {
+			countdown = seconds === undefined ? undefined : { seconds, fraction };
+			render();
+		});
 		render();
 	}
 }
